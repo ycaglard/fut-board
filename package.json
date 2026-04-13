@@ -1,0 +1,19 @@
+{
+  "name": "board-game",
+  "version": "1.0.0",
+  "description": "A Phaser 3 game project",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1",
+    "dev": "npx http-server . -p 8080 -c-1 -o"
+  },
+  "keywords": ["phaser", "game"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "phaser": "^3.80.1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

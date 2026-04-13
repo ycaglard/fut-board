@@ -1,0 +1,533 @@
+{
+  "players": [
+    {
+      "id": 1,
+      "name": "Dmitri Volkov",
+      "number": 1,
+      "team": "Storm FC",
+      "position": "GK",
+      "attributes": [
+        { "name": "speed",     "value": 4 },
+        { "name": "strength",  "value": 7 },
+        { "name": "dribbling", "value": 3 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 2 },
+        { "name": "defending", "value": 9 },
+        { "name": "stamina",   "value": 6 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Felipe Carmo",
+      "number": 23,
+      "team": "Storm FC",
+      "position": "GK",
+      "attributes": [
+        { "name": "speed",     "value": 3 },
+        { "name": "strength",  "value": 8 },
+        { "name": "dribbling", "value": 2 },
+        { "name": "passing",   "value": 5 },
+        { "name": "shooting",  "value": 1 },
+        { "name": "defending", "value": 8 },
+        { "name": "stamina",   "value": 7 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Noa Shabtai",
+      "number": 5,
+      "team": "Storm FC",
+      "position": "DEF",
+      "attributes": [
+        { "name": "speed",     "value": 7 },
+        { "name": "strength",  "value": 8 },
+        { "name": "dribbling", "value": 4 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 3 },
+        { "name": "defending", "value": 8 },
+        { "name": "stamina",   "value": 8 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Tariq Osei",
+      "number": 14,
+      "team": "Storm FC",
+      "position": "DEF",
+      "attributes": [
+        { "name": "speed",     "value": 6 },
+        { "name": "strength",  "value": 9 },
+        { "name": "dribbling", "value": 3 },
+        { "name": "passing",   "value": 5 },
+        { "name": "shooting",  "value": 2 },
+        { "name": "defending", "value": 9 },
+        { "name": "stamina",   "value": 7 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Mikkel Strand",
+      "number": 31,
+      "team": "Storm FC",
+      "position": "DEF",
+      "attributes": [
+        { "name": "speed",     "value": 8 },
+        { "name": "strength",  "value": 7 },
+        { "name": "dribbling", "value": 5 },
+        { "name": "passing",   "value": 7 },
+        { "name": "shooting",  "value": 4 },
+        { "name": "defending", "value": 7 },
+        { "name": "stamina",   "value": 9 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Bogdan Marin",
+      "number": 4,
+      "team": "Storm FC",
+      "position": "DEF",
+      "attributes": [
+        { "name": "speed",     "value": 5 },
+        { "name": "strength",  "value": 9 },
+        { "name": "dribbling", "value": 3 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 3 },
+        { "name": "defending", "value": 8 },
+        { "name": "stamina",   "value": 6 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Hiroshi Watabe",
+      "number": 17,
+      "team": "Storm FC",
+      "position": "DEF",
+      "attributes": [
+        { "name": "speed",     "value": 7 },
+        { "name": "strength",  "value": 6 },
+        { "name": "dribbling", "value": 5 },
+        { "name": "passing",   "value": 7 },
+        { "name": "shooting",  "value": 3 },
+        { "name": "defending", "value": 7 },
+        { "name": "stamina",   "value": 8 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Cian Murphy",
+      "number": 8,
+      "team": "Storm FC",
+      "position": "MID",
+      "attributes": [
+        { "name": "speed",     "value": 7 },
+        { "name": "strength",  "value": 6 },
+        { "name": "dribbling", "value": 8 },
+        { "name": "passing",   "value": 8 },
+        { "name": "shooting",  "value": 6 },
+        { "name": "defending", "value": 5 },
+        { "name": "stamina",   "value": 9 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Ezra Lindqvist",
+      "number": 42,
+      "team": "Storm FC",
+      "position": "MID",
+      "attributes": [
+        { "name": "speed",     "value": 6 },
+        { "name": "strength",  "value": 5 },
+        { "name": "dribbling", "value": 7 },
+        { "name": "passing",   "value": 9 },
+        { "name": "shooting",  "value": 5 },
+        { "name": "defending", "value": 6 },
+        { "name": "stamina",   "value": 7 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Rafael Dumas",
+      "number": 11,
+      "team": "Storm FC",
+      "position": "MID",
+      "attributes": [
+        { "name": "speed",     "value": 8 },
+        { "name": "strength",  "value": 6 },
+        { "name": "dribbling", "value": 9 },
+        { "name": "passing",   "value": 7 },
+        { "name": "shooting",  "value": 7 },
+        { "name": "defending", "value": 4 },
+        { "name": "stamina",   "value": 8 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Kofi Mensah",
+      "number": 6,
+      "team": "Storm FC",
+      "position": "MID",
+      "attributes": [
+        { "name": "speed",     "value": 9 },
+        { "name": "strength",  "value": 7 },
+        { "name": "dribbling", "value": 8 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 6 },
+        { "name": "defending", "value": 5 },
+        { "name": "stamina",   "value": 9 }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Artur Szymański",
+      "number": 29,
+      "team": "Storm FC",
+      "position": "MID",
+      "attributes": [
+        { "name": "speed",     "value": 5 },
+        { "name": "strength",  "value": 7 },
+        { "name": "dribbling", "value": 6 },
+        { "name": "passing",   "value": 8 },
+        { "name": "shooting",  "value": 5 },
+        { "name": "defending", "value": 7 },
+        { "name": "stamina",   "value": 6 }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Fabio Conti",
+      "number": 9,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 9 },
+        { "name": "strength",  "value": 6 },
+        { "name": "dribbling", "value": 8 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 9 },
+        { "name": "defending", "value": 2 },
+        { "name": "stamina",   "value": 8 }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Jamal Obi",
+      "number": 77,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 10 },
+        { "name": "strength",  "value": 5 },
+        { "name": "dribbling", "value": 9 },
+        { "name": "passing",   "value": 5 },
+        { "name": "shooting",  "value": 8 },
+        { "name": "defending", "value": 2 },
+        { "name": "stamina",   "value": 9 }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Nikolaj Busk",
+      "number": 10,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 7 },
+        { "name": "strength",  "value": 8 },
+        { "name": "dribbling", "value": 7 },
+        { "name": "passing",   "value": 7 },
+        { "name": "shooting",  "value": 9 },
+        { "name": "defending", "value": 3 },
+        { "name": "stamina",   "value": 7 }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Samir Hadj",
+      "number": 18,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 8 },
+        { "name": "strength",  "value": 7 },
+        { "name": "dribbling", "value": 8 },
+        { "name": "passing",   "value": 6 },
+        { "name": "shooting",  "value": 8 },
+        { "name": "defending", "value": 3 },
+        { "name": "stamina",   "value": 8 }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Dani Ferros",
+      "number": 3,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 9 },
+        { "name": "strength",  "value": 6 },
+        { "name": "dribbling", "value": 9 },
+        { "name": "passing",   "value": 7 },
+        { "name": "shooting",  "value": 7 },
+        { "name": "defending", "value": 2 },
+        { "name": "stamina",   "value": 10 }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Lev Sokolov",
+      "number": 7,
+      "team": "Storm FC",
+      "position": "FWD",
+      "attributes": [
+        { "name": "speed",     "value": 6 },
+        { "name": "strength",  "value": 9 },
+        { "name": "dribbling", "value": 6 },
+        { "name": "passing",   "value": 5 },
+        { "name": "shooting",  "value": 8 },
+        { "name": "defending", "value": 4 },
+        { "name": "stamina",   "value": 7 }
+      ]
+    }
+  ]
+}
+,
+    {
+      "id": 2,
+      "name": "Luca Ferrara",
+      "position": "GK",
+      "attributes": {
+        "speed": 3,
+        "strength": 7,
+        "dribbling": 2,
+        "passing": 5,
+        "shooting": 2,
+        "defending": 8,
+        "stamina": 6
+      }
+    },
+    {
+      "id": 3,
+      "name": "Carlos Vega",
+      "position": "DEF",
+      "attributes": {
+        "speed": 6,
+        "strength": 8,
+        "dribbling": 4,
+        "passing": 6,
+        "shooting": 3,
+        "defending": 8,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 4,
+      "name": "Andrei Popescu",
+      "position": "DEF",
+      "attributes": {
+        "speed": 5,
+        "strength": 9,
+        "dribbling": 3,
+        "passing": 5,
+        "shooting": 3,
+        "defending": 9,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 5,
+      "name": "James Okafor",
+      "position": "DEF",
+      "attributes": {
+        "speed": 7,
+        "strength": 7,
+        "dribbling": 5,
+        "passing": 6,
+        "shooting": 4,
+        "defending": 7,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 6,
+      "name": "Yusuf Demir",
+      "position": "DEF",
+      "attributes": {
+        "speed": 6,
+        "strength": 8,
+        "dribbling": 4,
+        "passing": 7,
+        "shooting": 3,
+        "defending": 8,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 7,
+      "name": "Emil Novak",
+      "position": "DEF",
+      "attributes": {
+        "speed": 6,
+        "strength": 8,
+        "dribbling": 3,
+        "passing": 6,
+        "shooting": 3,
+        "defending": 8,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 8,
+      "name": "Sven Larsson",
+      "position": "MID",
+      "attributes": {
+        "speed": 7,
+        "strength": 6,
+        "dribbling": 7,
+        "passing": 8,
+        "shooting": 6,
+        "defending": 5,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 9,
+      "name": "Riku Tanaka",
+      "position": "MID",
+      "attributes": {
+        "speed": 8,
+        "strength": 5,
+        "dribbling": 8,
+        "passing": 7,
+        "shooting": 6,
+        "defending": 4,
+        "stamina": 9
+      }
+    },
+    {
+      "id": 10,
+      "name": "Diego Morales",
+      "position": "MID",
+      "attributes": {
+        "speed": 7,
+        "strength": 6,
+        "dribbling": 8,
+        "passing": 9,
+        "shooting": 7,
+        "defending": 5,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 11,
+      "name": "Kwame Asante",
+      "position": "MID",
+      "attributes": {
+        "speed": 8,
+        "strength": 7,
+        "dribbling": 7,
+        "passing": 7,
+        "shooting": 6,
+        "defending": 6,
+        "stamina": 9
+      }
+    },
+    {
+      "id": 12,
+      "name": "Pavel Horák",
+      "position": "MID",
+      "attributes": {
+        "speed": 6,
+        "strength": 6,
+        "dribbling": 6,
+        "passing": 8,
+        "shooting": 5,
+        "defending": 7,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 13,
+      "name": "Ali Hassan",
+      "position": "MID",
+      "attributes": {
+        "speed": 7,
+        "strength": 5,
+        "dribbling": 7,
+        "passing": 8,
+        "shooting": 6,
+        "defending": 5,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 14,
+      "name": "Bruno Santos",
+      "position": "FWD",
+      "attributes": {
+        "speed": 9,
+        "strength": 5,
+        "dribbling": 8,
+        "passing": 6,
+        "shooting": 9,
+        "defending": 2,
+        "stamina": 8
+      }
+    },
+    {
+      "id": 15,
+      "name": "Ivan Petrov",
+      "position": "FWD",
+      "attributes": {
+        "speed": 8,
+        "strength": 7,
+        "dribbling": 7,
+        "passing": 6,
+        "shooting": 8,
+        "defending": 3,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 16,
+      "name": "Omar El-Tayeb",
+      "position": "FWD",
+      "attributes": {
+        "speed": 9,
+        "strength": 6,
+        "dribbling": 9,
+        "passing": 7,
+        "shooting": 9,
+        "defending": 2,
+        "stamina": 9
+      }
+    },
+    {
+      "id": 17,
+      "name": "Lucas Braun",
+      "position": "FWD",
+      "attributes": {
+        "speed": 8,
+        "strength": 8,
+        "dribbling": 6,
+        "passing": 5,
+        "shooting": 8,
+        "defending": 3,
+        "stamina": 7
+      }
+    },
+    {
+      "id": 18,
+      "name": "Taavi Mägi",
+      "position": "FWD",
+      "attributes": {
+        "speed": 7,
+        "strength": 7,
+        "dribbling": 7,
+        "passing": 6,
+        "shooting": 7,
+        "defending": 4,
+        "stamina": 8
+      }
+    }
+  ]
+}
