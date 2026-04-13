@@ -1,11 +1,16 @@
 // Phaser game configuration
 const config = {
     type: Phaser.AUTO,
-    // Increased canvas to give the board and side panel more horizontal space
     width: 2000,
     height: 1000,
     parent: 'game-container',
     backgroundColor: '#2d2d2d',
+    scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: 2000,
+        height: 1000
+    },
     physics: {
         default: 'arcade',
         arcade: {

@@ -1,55 +1,22 @@
 /**
  * Player
- * Represents a single player as returned by the API.
- * Constructed from a raw API response object.
+ * Represents a user account as stored in the "players" collection of db.json.
+ * A Player owns a team (referenced by teamId). The actual board pieces live
+ * inside the Team document and are accessed via TeamService.
  */
 class Player {
     /**
-     * @param {object} data - Raw player object from the API response.
+     * @param {object} data - Raw player object from db.json players array.
      */
     constructor(data) {
-        this.id       = data.id;
-        this.name     = data.name;
-        this.number   = data.number;   // jersey number
-        this.team     = data.team;
-        this.position = data.position; // GK | DEF | MID | FWD
-
-        // attributes arrive as an array: [{ name, value }, ...]
-        // Build both a named map and preserve the original list.
-        this.attributeList = Array.isArray(data.attributes) ? data.attributes : [];
-        this._attrMap      = {};
-        for (const attr of this.attributeList) {
-            this._attrMap[attr.name] = attr.value;
-        }
-
-        this.speed     = this._attrMap.speed     ?? 5;
-        this.strength  = this._attrMap.strength  ?? 5;
-        this.dribbling = this._attrMap.dribbling ?? 5;
-        this.passing   = this._attrMap.passing   ?? 5;
-        this.shooting  = this._attrMap.shooting  ?? 5;
-        this.defending = this._attrMap.defending ?? 5;
-        this.stamina   = this._attrMap.stamina   ?? 5;
-    }
-
-    /**
-     * Returns the overall rating (average of all attributes, rounded).
-     * @returns {number}
-     */
-    get overall() {
-        if (this.attributeList.length === 0) return 5;
-        const total = this.attributeList.reduce((sum, a) => sum + a.value, 0);
-        return Math.round(total / this.attributeList.length);
-    }
-
-    /**
-     * Key→value map of all attributes for easy iteration.
-     * @returns {object}
-     */
-    get attributeMap() {
-        return { ...this._attrMap };
+        this.id          = data.id;
+        this.username    = data.username    || '';
+        this.displayName = data.displayName || data.username || '';
+        this.email       = data.email       || '';
+        this.teamId      = data.teamId      || null; // FK → Team.teamId
     }
 
     toString() {
-        return `[#${this.number}] ${this.name} · ${this.team} (${this.position}) OVR:${this.overall}`;
+        return `[${this.id}] ${this.displayName} (@${this.username}) · team: ${this.teamId}`;
     }
 }

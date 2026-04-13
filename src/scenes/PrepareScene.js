@@ -10,6 +10,13 @@ class PrepareScene extends Phaser.Scene {
 
         this.REQUIRED_ON_BOARD = 11;
         this.RESERVE_SLOTS     = 7; // 18 - 11
+
+        // Currently selected team
+        this._selectedTeam     = null;
+        // Dropdown open/close state
+        this._dropdownOpen     = false;
+        // Phaser group holding piece containers; rebuilt on team change
+        this._dropdownItems    = [];
     }
 
     create() {
@@ -62,7 +69,7 @@ class PrepareScene extends Phaser.Scene {
             { fontSize: '15px', fontFamily: 'Arial, sans-serif', color: '#ffffff' }
         ).setOrigin(1, 1).setDepth(1);
 
-        // ── Pieces: first 7 start in reserve slots, remaining 11 in side panel ──
+        // ── Side panel dimensions (shared by dropdown + pieces) ──
         const sidePanelX      = this.boardX + (this.COLS * this.cellWidth) + (this.GOAL_COLS * this.cellWidth) + 10;
         const sidePanelPadding = 10;
         const pieceRadius    = Math.min(this.cellWidth, this.cellHeight) * 0.4;
@@ -70,49 +77,38 @@ class PrepareScene extends Phaser.Scene {
         const spacing        = (pieceRadius * 2) + 8;
         const colsPerRow     = Math.max(1, Math.floor(innerPanelWidth / spacing));
         const sideStartX     = sidePanelX + sidePanelPadding + pieceRadius;
-        const sideStartY     = this.boardY + 40;
 
-        // Label above side panel
-        this.add.text(sidePanelX + (sidePanelWidth / 2) - sidePanelPadding, this.boardY + 10, 'Players', {
-            fontSize: '16px',
-            fontFamily: 'Arial, sans-serif',
-            color: '#aaaacc'
-        }).setOrigin(0.5, 0);
+        // Store layout constants needed later by _spawnPieces / dropdown
+        this._layout = {
+            sidePanelX, sidePanelPadding, sidePanelWidth,
+            pieceRadius, innerPanelWidth, spacing, colsPerRow, sideStartX
+        };
 
+        // ── Team selector dropdown ────────────────────────────────
+        const teams = this.registry.get('teams') || [];
+        this._selectedTeam = teams[0] || null;
+        this._buildTeamDropdown(sidePanelX, sidePanelWidth, this.boardY, teams);
+
+        // Piece panel starts below dropdown (dropdown occupies ~52px)
+        const sideStartY = this.boardY + 52 + 16;
+        this._layout.sideStartY = sideStartY;
+
+        // Label above piece list
+        this._piecesLabel = this.add.text(
+            sidePanelX + (sidePanelWidth / 2) - sidePanelPadding,
+            this.boardY + 52 + 2,
+            'Players',
+            { fontSize: '15px', fontFamily: 'Arial, sans-serif', color: '#aaaacc' }
+        ).setOrigin(0.5, 0).setDepth(1);
+
+        // ── Piece group (populated by _spawnPieces) ───────────────
         this.playerPieces = this.add.group();
-        const piecesCount = 18;
-        const players     = this.registry.get('players') || [];
 
-        for (let i = 0; i < piecesCount; i++) {
-            const r = Math.floor(i / colsPerRow);
-            const c = i % colsPerRow;
-            const x = sideStartX + (c * spacing);
-            const y = sideStartY + (r * spacing);
+        // ── Drag events (registered once, work for any spawned piece) ──
+        // pieceRadius is already declared above in this scope
 
-            const circle = this.add.circle(0, 0, pieceRadius, 0x3399ff).setStrokeStyle(2, 0x111111);
-            const label  = this.add.text(0, 0, String(i + 1), {
-                fontSize: Math.floor(pieceRadius * 0.85) + 'px',
-                fontFamily: 'Arial Black, sans-serif',
-                color: '#ffffff'
-            }).setOrigin(0.5);
-
-            const p = this.add.container(x, y, [circle, label]);
-            p.setSize(pieceRadius * 2, pieceRadius * 2);
-            p.setInteractive({ useHandCursor: true, draggable: true });
-            p.setDepth(9);
-            p.homeX      = x;
-            p.homeY      = y;
-            p.isOnBoard  = false;
-            p.gridRow    = -1;
-            p.gridCol    = -1;
-            p.pieceIndex = i;
-            p.playerData = players[i] || null;
-            this.input.setDraggable(p);
-            this.playerPieces.add(p);
-        }
-
-        // ── Drag events ───────────────────────────────────────────
         this.input.on('dragstart', (pointer, go) => {
+            if (!go.isPiece) return;
             go.setScale(1.05);
             go.setAlpha(0.95);
             go.setDepth(20);
@@ -128,11 +124,13 @@ class PrepareScene extends Phaser.Scene {
         });
 
         this.input.on('drag', (pointer, go, dragX, dragY) => {
+            if (!go.isPiece) return;
             go.x = Phaser.Math.Clamp(dragX, pieceRadius, gameWidth  - pieceRadius);
             go.y = Phaser.Math.Clamp(dragY, pieceRadius, gameHeight - pieceRadius);
         });
 
         this.input.on('dragend', (pointer, go) => {
+            if (!go.isPiece) return;
             const { row, col } = this.screenToGrid(go.x, go.y);
             const cell = this.getCell(row, col);
 
@@ -157,6 +155,9 @@ class PrepareScene extends Phaser.Scene {
             go.setDepth(9);
         });
 
+        // Spawn pieces for the initially selected team
+        this._spawnPieces(this._selectedTeam);
+
         // ── Buttons ───────────────────────────────────────────────
         const boardBottom = this.boardY + (this.ROWS * this.cellHeight);
         const btnY        = boardBottom + (btnAreaHeight / 2) + 5;
@@ -178,7 +179,7 @@ class PrepareScene extends Phaser.Scene {
             const placements = onBoard.map(p => ({ row: p.gridRow, col: p.gridCol, pieceIndex: p.pieceIndex }));
             this.cameras.main.fadeOut(400, 0, 0, 0);
             this.cameras.main.once('camerafadeoutcomplete', () => {
-                this.scene.start('GameScene', { placements });
+                this.scene.start('GameScene', { placements, team: this._selectedTeam });
             });
         });
 
@@ -196,6 +197,201 @@ class PrepareScene extends Phaser.Scene {
         });
 
         this.cameras.main.fadeIn(400, 0, 0, 0);
+    }
+
+    // ── Team dropdown ─────────────────────────────────────────────
+
+    /**
+     * Builds a Phaser-native dropdown for team selection above the side panel.
+     * @param {number} x        - left edge of side panel
+     * @param {number} w        - width of side panel
+     * @param {number} y        - top of side panel (board Y)
+     * @param {Team[]} teams
+     */
+    _buildTeamDropdown(x, w, y, teams) {
+        const btnH   = 40;
+        const btnW   = w - 8;
+        const btnX   = x + w / 2;
+        const btnY   = y + btnH / 2 + 4;
+        const depth  = 30;
+
+        // ── Selected-state button ─────────────────────────────────
+        const selBg = this.add.rectangle(btnX, btnY, btnW, btnH, 0x2a2a4a)
+            .setStrokeStyle(1.5, 0x7777cc)
+            .setInteractive({ useHandCursor: true })
+            .setDepth(depth);
+
+        const selLabel = this.add.text(btnX - btnW / 2 + 10, btnY, '', {
+            fontSize: '14px',
+            fontFamily: 'Arial, sans-serif',
+            color: '#ffffff'
+        }).setOrigin(0, 0.5).setDepth(depth + 1);
+
+        const chevron = this.add.text(btnX + btnW / 2 - 14, btnY, '▾', {
+            fontSize: '16px',
+            fontFamily: 'Arial, sans-serif',
+            color: '#aaaacc'
+        }).setOrigin(0.5).setDepth(depth + 1);
+
+        // Update the label to show the current team
+        const refreshLabel = () => {
+            selLabel.setText(this._selectedTeam ? this._selectedTeam.teamName : '— Select team —');
+        };
+        refreshLabel();
+
+        // ── Dropdown list (hidden by default) ────────────────────
+        const itemH   = 36;
+        const listY   = btnY + btnH / 2;
+        const listBg  = this.add.rectangle(
+            btnX, listY + (teams.length * itemH) / 2,
+            btnW, teams.length * itemH,
+            0x1e1e3a
+        ).setStrokeStyle(1, 0x5555aa).setDepth(depth + 2).setVisible(false);
+
+        const itemObjects = teams.map((team, idx) => {
+            const iy = listY + idx * itemH + itemH / 2;
+
+            const bg = this.add.rectangle(btnX, iy, btnW, itemH, 0x1e1e3a)
+                .setStrokeStyle(0.5, 0x444477)
+                .setInteractive({ useHandCursor: true })
+                .setDepth(depth + 3)
+                .setVisible(false);
+
+            // Colour swatch
+            const swatch = this.add.rectangle(
+                btnX - btnW / 2 + 16, iy,
+                14, 20,
+                parseInt(team.primaryColor.replace('#', '0x'))
+            ).setDepth(depth + 4).setVisible(false);
+
+            const label = this.add.text(btnX - btnW / 2 + 30, iy, team.teamName, {
+                fontSize: '13px',
+                fontFamily: 'Arial, sans-serif',
+                color: '#ffffff'
+            }).setOrigin(0, 0.5).setDepth(depth + 4).setVisible(false);
+
+            bg.on('pointerover',  () => bg.setFillStyle(0x333366));
+            bg.on('pointerout',   () => bg.setFillStyle(0x1e1e3a));
+            bg.on('pointerdown',  () => {
+                this._selectedTeam = team;
+                refreshLabel();
+                this._closeDropdown(listBg, itemObjects);
+                this._dropdownOpen = false;
+                // Rebuild pieces for the chosen team
+                this._clearBoardAndPieces();
+                this._spawnPieces(team);
+            });
+
+            return { bg, swatch, label };
+        });
+
+        this._dropdownItems = itemObjects;
+
+        // Toggle open/close on button click
+        selBg.on('pointerdown', () => {
+            if (this._dropdownOpen) {
+                this._closeDropdown(listBg, itemObjects);
+                this._dropdownOpen = false;
+            } else {
+                this._openDropdown(listBg, itemObjects);
+                this._dropdownOpen = true;
+            }
+        });
+
+        this._dropdownClose = () => {
+            this._closeDropdown(listBg, itemObjects);
+            this._dropdownOpen = false;
+        };
+    }
+
+    _openDropdown(listBg, items) {
+        listBg.setVisible(true);
+        items.forEach(({ bg, swatch, label }) => {
+            bg.setVisible(true);
+            swatch.setVisible(true);
+            label.setVisible(true);
+        });
+    }
+
+    _closeDropdown(listBg, items) {
+        listBg.setVisible(false);
+        items.forEach(({ bg, swatch, label }) => {
+            bg.setVisible(false);
+            swatch.setVisible(false);
+            label.setVisible(false);
+        });
+    }
+
+    // ── Pieces ────────────────────────────────────────────────────
+
+    /**
+     * Destroys all existing pieces (and clears occupied board cells),
+     * then spawns fresh pieces from the given team.
+     * @param {Team|null} team
+     */
+    _spawnPieces(team) {
+        const { pieceRadius, colsPerRow, spacing, sideStartX, sideStartY } = this._layout;
+        const pieces = team ? team.pieces : [];
+
+        this.playerPieces.getChildren().forEach(p => p.destroy());
+        this.playerPieces.clear(true, true);
+
+        pieces.forEach((piece, i) => {
+            const r = Math.floor(i / colsPerRow);
+            const c = i % colsPerRow;
+            const x = sideStartX + (c * spacing);
+            const y = sideStartY + (r * spacing);
+
+            // Use team primary colour tinted slightly
+            const fillColor = team
+                ? parseInt(team.primaryColor.replace('#', '0x'))
+                : 0x3399ff;
+
+            const circle = this.add.circle(0, 0, pieceRadius, fillColor).setStrokeStyle(2, 0x111111);
+            const label  = this.add.text(0, 0, String(piece.number), {
+                fontSize: Math.floor(pieceRadius * 0.85) + 'px',
+                fontFamily: 'Arial Black, sans-serif',
+                color: '#ffffff'
+            }).setOrigin(0.5);
+
+            const p = this.add.container(x, y, [circle, label]);
+            p.setSize(pieceRadius * 2, pieceRadius * 2);
+            p.setInteractive({ useHandCursor: true, draggable: true });
+            p.setDepth(9);
+            p.isPiece    = true; // flag used by drag handlers
+            p.homeX      = x;
+            p.homeY      = y;
+            p.isOnBoard  = false;
+            p.gridRow    = -1;
+            p.gridCol    = -1;
+            p.pieceIndex = i;
+            p.pieceData  = piece;   // full Piece instance
+            this.input.setDraggable(p);
+            this.playerPieces.add(p);
+        });
+
+        this.updateCounter();
+    }
+
+    /**
+     * Resets board occupancy and removes all existing piece containers.
+     */
+    _clearBoardAndPieces() {
+        // Free occupied grid cells
+        if (this.grid) {
+            for (let row = 0; row < this.ROWS; row++) {
+                for (let col = 0; col < this.COLS; col++) {
+                    this.grid[row][col].occupied = false;
+                }
+            }
+        }
+        // Free reserve slots
+        if (this.reserveSlots) {
+            this.reserveSlots.forEach(s => { s.occupied = false; });
+        }
+        this.playerPieces.getChildren().forEach(p => p.destroy());
+        this.playerPieces.clear(true, true);
+        this.updateCounter();
     }
 
     // ── Helpers ───────────────────────────────────────────────────

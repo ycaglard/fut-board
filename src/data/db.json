@@ -1,0 +1,867 @@
+{
+  "players": [
+    {
+      "id": "player_001",
+      "username": "thunderstrike",
+      "displayName": "Alex Turner",
+      "email": "alex.turner@futboard.com",
+      "teamId": "team_storm"
+    },
+    {
+      "id": "player_002",
+      "username": "ironwall",
+      "displayName": "Marco Ricci",
+      "email": "marco.ricci@futboard.com",
+      "teamId": "team_iron"
+    },
+    {
+      "id": "player_003",
+      "username": "solarburst",
+      "displayName": "Yuna Park",
+      "email": "yuna.park@futboard.com",
+      "teamId": "team_solar"
+    }
+  ],
+  "teams": [
+    {
+      "teamId": "team_storm",
+      "teamName": "Storm FC",
+      "shortName": "STR",
+      "primaryColor": "#1a6bb5",
+      "secondaryColor": "#ffffff",
+      "badgeUrl": null,
+      "pieces": [
+        {
+          "pieceId": "piece_storm_001",
+          "name": "Dmitri Volkov",
+          "number": 1,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 4 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_002",
+          "name": "Felipe Carmo",
+          "number": 23,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 3 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 2 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 1 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_003",
+          "name": "Noa Shabtai",
+          "number": 5,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 4 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_004",
+          "name": "Tariq Osei",
+          "number": 14,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_005",
+          "name": "Mikkel Strand",
+          "number": 31,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 5 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 4 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_006",
+          "name": "Bogdan Marin",
+          "number": 4,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_007",
+          "name": "Hiroshi Watabe",
+          "number": 17,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 5 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_008",
+          "name": "Cian Murphy",
+          "number": 8,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 5 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_009",
+          "name": "Ezra Lindqvist",
+          "number": 42,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 5 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 9 },
+            { "name": "shooting",  "value": 5 },
+            { "name": "defending", "value": 6 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_010",
+          "name": "Rafael Dumas",
+          "number": 11,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 4 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_011",
+          "name": "Kofi Mensah",
+          "number": 6,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 5 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_012",
+          "name": "Artur Szymański",
+          "number": 29,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 5 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_013",
+          "name": "Fabio Conti",
+          "number": 9,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 9 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_014",
+          "name": "Jamal Obi",
+          "number": 77,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 10 },
+            { "name": "strength",  "value": 5 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_015",
+          "name": "Nikolaj Busk",
+          "number": 10,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 9 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_016",
+          "name": "Samir Hadj",
+          "number": 18,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_017",
+          "name": "Dani Ferros",
+          "number": 3,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 10 }
+          ]
+        },
+        {
+          "pieceId": "piece_storm_018",
+          "name": "Lev Sokolov",
+          "number": 7,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 4 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        }
+      ]
+    },
+    {
+      "teamId": "team_iron",
+      "teamName": "Iron Wall United",
+      "shortName": "IWU",
+      "primaryColor": "#7a1f1f",
+      "secondaryColor": "#d4af37",
+      "badgeUrl": null,
+      "pieces": [
+        {
+          "pieceId": "piece_iron_001",
+          "name": "Magnus Brennan",
+          "number": 1,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 3 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 2 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 1 },
+            { "name": "defending", "value": 10 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_002",
+          "name": "Oren Kafri",
+          "number": 30,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 4 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_003",
+          "name": "Sione Tuilagi",
+          "number": 5,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 10 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_004",
+          "name": "Viktor Janssen",
+          "number": 4,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 4 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 2 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 10 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_005",
+          "name": "Grzegorz Wysocki",
+          "number": 13,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 4 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_006",
+          "name": "Babatunde Adeyemi",
+          "number": 22,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 4 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_007",
+          "name": "Léon Dupuis",
+          "number": 2,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 4 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_008",
+          "name": "Søren Holm",
+          "number": 8,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 5 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_009",
+          "name": "Matteo Greco",
+          "number": 16,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 5 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 5 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_010",
+          "name": "Elan Goldstein",
+          "number": 6,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_011",
+          "name": "Dimitri Papadakis",
+          "number": 21,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 5 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_012",
+          "name": "Tobi Okonkwo",
+          "number": 18,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_013",
+          "name": "Henrique Bastos",
+          "number": 9,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 9 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_014",
+          "name": "Rasmus Kjær",
+          "number": 11,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_015",
+          "name": "Chukwuemeka Eze",
+          "number": 10,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_016",
+          "name": "Matías Rueda",
+          "number": 7,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_017",
+          "name": "Jovan Marković",
+          "number": 19,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 5 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_iron_018",
+          "name": "Amir Shahbazi",
+          "number": 25,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        }
+      ]
+    },
+    {
+      "teamId": "team_solar",
+      "teamName": "Solar Blaze",
+      "shortName": "SBL",
+      "primaryColor": "#d4820a",
+      "secondaryColor": "#111111",
+      "badgeUrl": null,
+      "pieces": [
+        {
+          "pieceId": "piece_solar_001",
+          "name": "Tomas Vrábel",
+          "number": 1,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 5 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 4 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 9 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_002",
+          "name": "Remy Bouchard",
+          "number": 33,
+          "position": "GK",
+          "attributes": [
+            { "name": "speed",     "value": 4 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 3 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 2 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 6 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_003",
+          "name": "Idris Kamara",
+          "number": 3,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 4 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_004",
+          "name": "Piotr Zając",
+          "number": 15,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 6 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 4 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 7 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_005",
+          "name": "Kwabena Frimpong",
+          "number": 24,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 5 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 4 },
+            { "name": "defending", "value": 8 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_006",
+          "name": "Yannick Müller",
+          "number": 20,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 5 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 4 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_007",
+          "name": "Seun Afolabi",
+          "number": 27,
+          "position": "DEF",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 6 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 3 },
+            { "name": "defending", "value": 7 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_008",
+          "name": "Lukas Veselý",
+          "number": 8,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 4 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_009",
+          "name": "Nnamdi Obi",
+          "number": 12,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 4 },
+            { "name": "stamina",   "value": 10 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_010",
+          "name": "Finn Bergström",
+          "number": 6,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 9 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 5 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_011",
+          "name": "Adaeze Nwosu",
+          "number": 26,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 5 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 7 },
+            { "name": "defending", "value": 4 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_012",
+          "name": "Jérémy Fontaine",
+          "number": 14,
+          "position": "MID",
+          "attributes": [
+            { "name": "speed",     "value": 7 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 9 },
+            { "name": "shooting",  "value": 6 },
+            { "name": "defending", "value": 5 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_013",
+          "name": "Cristian Llorente",
+          "number": 9,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 9 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_014",
+          "name": "Taiwo Adekunle",
+          "number": 11,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 10 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 9 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 10 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_015",
+          "name": "Ondřej Blaha",
+          "number": 10,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 7 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 8 },
+            { "name": "shooting",  "value": 9 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_016",
+          "name": "Sebastián Parra",
+          "number": 17,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 6 },
+            { "name": "dribbling", "value": 8 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_017",
+          "name": "Yuki Harada",
+          "number": 7,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 9 },
+            { "name": "strength",  "value": 5 },
+            { "name": "dribbling", "value": 10 },
+            { "name": "passing",   "value": 7 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 2 },
+            { "name": "stamina",   "value": 9 }
+          ]
+        },
+        {
+          "pieceId": "piece_solar_018",
+          "name": "Emre Kılıç",
+          "number": 29,
+          "position": "FWD",
+          "attributes": [
+            { "name": "speed",     "value": 8 },
+            { "name": "strength",  "value": 8 },
+            { "name": "dribbling", "value": 7 },
+            { "name": "passing",   "value": 6 },
+            { "name": "shooting",  "value": 8 },
+            { "name": "defending", "value": 3 },
+            { "name": "stamina",   "value": 8 }
+          ]
+        }
+      ]
+    }
+  ]
+}

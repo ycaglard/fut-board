@@ -14,8 +14,9 @@ class GameScene extends Phaser.Scene {
     }
 
     init(data) {
-        // Receive piece placements from PrepareScene ({ placements: [{row, col}, ...] })
-        this.placements = (data && Array.isArray(data.placements)) ? data.placements : [];
+        // Receive piece placements and the selected team from PrepareScene
+        this.placements   = (data && Array.isArray(data.placements)) ? data.placements : [];
+        this.selectedTeam = (data && data.team) ? data.team : null;
     }
 
     preload() {
@@ -69,16 +70,20 @@ class GameScene extends Phaser.Scene {
         this.piece.setDepth(10);
         this.input.setDraggable(this.piece);
 
-        // Create 18 player pieces: 11 on board (from placements), 7 in reserve slots
+        // Create player pieces: 11 on board (from placements), rest in reserve slots
         this.playerPieces = this.add.group();
-        const piecesCount     = 18;
         const innerPanelWidth = sidePanelWidth - (sidePanelPadding * 2);
         const spacing         = (pieceRadius * 2) + 8;
         const colsPerRow      = Math.max(1, Math.floor(innerPanelWidth / spacing));
         const sideStartX      = sidePanelX + sidePanelPadding + pieceRadius;
         const sideStartY      = this.boardY + 40;
 
-        const players = this.registry.get('players') || [];
+        // Use pieces from the selected team; fall back to registry teams[0] if missing
+        const teams       = this.registry.get('teams') || [];
+        const team        = this.selectedTeam || (teams.length ? teams[0] : null);
+        const teamPieces  = team ? team.pieces : [];
+        const piecesCount = teamPieces.length;
+        const teamColor   = team ? parseInt(team.primaryColor.replace('#', '0x')) : 0x3399ff;
 
         // Determine which piece indices are NOT on the board — they fill reserve slots
         const boardIndices   = new Set(this.placements.map(pl => pl.pieceIndex));
@@ -114,8 +119,11 @@ class GameScene extends Phaser.Scene {
                 pieceIndex = i;
             }
 
-            const circle = this.add.circle(0, 0, pieceRadius, 0x3399ff).setStrokeStyle(2, 0x111111);
-            const label  = this.add.text(0, 0, String(pieceIndex + 1), {
+            const pieceData = teamPieces[pieceIndex] || null;
+            const jerseyNum = pieceData ? pieceData.number : pieceIndex + 1;
+
+            const circle = this.add.circle(0, 0, pieceRadius, teamColor).setStrokeStyle(2, 0x111111);
+            const label  = this.add.text(0, 0, String(jerseyNum), {
                 fontSize: Math.floor(pieceRadius * 0.85) + 'px',
                 fontFamily: 'Arial Black, sans-serif',
                 color: '#ffffff'
@@ -129,7 +137,7 @@ class GameScene extends Phaser.Scene {
             p.homeY      = startY;
             p.isOnBoard  = isOnBoard;
             p.pieceIndex = pieceIndex;
-            p.playerData = players[pieceIndex] || null;
+            p.pieceData  = pieceData;
             this.input.setDraggable(p);
             this.playerPieces.add(p);
         }
