@@ -121,6 +121,15 @@ class PrepareScene extends Phaser.Scene {
                 go.gridCol   = -1;
                 this.updateCounter();
             }
+
+            // Free goal cell when lifting a GK from it
+            if (go.isOnGoalCell && go.goalCell) {
+                go.goalCell.occupied = false;
+                go.isOnGoalCell = false;
+                go.isOnBoard    = false;
+                go.goalCell     = null;
+                this.updateCounter();
+            }
         });
 
         this.input.on('drag', (pointer, go, dragX, dragY) => {
@@ -131,23 +140,50 @@ class PrepareScene extends Phaser.Scene {
 
         this.input.on('dragend', (pointer, go) => {
             if (!go.isPiece) return;
+
+            // Check goal cell first – only GK pieces may snap here
+            const goalCell = this.screenToGoalCell(go.x, go.y);
+            if (goalCell && !goalCell.occupied) {
+                if (go.pieceData && go.pieceData.position === 'GK') {
+                    this.tweens.add({ targets: go, x: goalCell.x, y: goalCell.y, duration: 120, ease: 'Power2' });
+                    go.isOnBoard    = true;
+                    go.isOnGoalCell = true;
+                    go.goalCell     = goalCell;
+                    go.gridRow      = -1;
+                    go.gridCol      = -1;
+                    goalCell.occupied = true;
+                    this.updateCounter();
+                } else {
+                    // Non-GK piece – reject back home
+                    this.tweens.add({ targets: go, x: go.homeX, y: go.homeY, duration: 160, ease: 'Power2' });
+                }
+                go.setScale(1);
+                go.setAlpha(1);
+                go.setDepth(9);
+                return;
+            }
+
             const { row, col } = this.screenToGrid(go.x, go.y);
             const cell = this.getCell(row, col);
 
             if (cell && !cell.occupied) {
                 // Snap to board cell
                 this.tweens.add({ targets: go, x: cell.x, y: cell.y, duration: 120, ease: 'Power2' });
-                go.isOnBoard  = true;
-                go.gridRow    = row;
-                go.gridCol    = col;
-                cell.occupied = true;
+                go.isOnBoard    = true;
+                go.isOnGoalCell = false;
+                go.goalCell     = null;
+                go.gridRow      = row;
+                go.gridCol      = col;
+                cell.occupied   = true;
                 this.updateCounter();
             } else {
                 // Return to side panel home
                 this.tweens.add({ targets: go, x: go.homeX, y: go.homeY, duration: 160, ease: 'Power2' });
-                go.isOnBoard = false;
-                go.gridRow   = -1;
-                go.gridCol   = -1;
+                go.isOnBoard    = false;
+                go.isOnGoalCell = false;
+                go.goalCell     = null;
+                go.gridRow      = -1;
+                go.gridCol      = -1;
             }
 
             go.setScale(1);
@@ -164,7 +200,7 @@ class PrepareScene extends Phaser.Scene {
         const boardCX     = this.boardX + (this.COLS * this.cellWidth) / 2;
 
         this.createButton(boardCX - 170, btnY, 'START GAME', 0x228b22, 0x33aa33, () => {
-            const onBoard = this.playerPieces.getChildren().filter(p => p.isOnBoard && p.gridRow >= 0);
+            const onBoard = this.playerPieces.getChildren().filter(p => p.isOnBoard);
 
             if (onBoard.length !== this.REQUIRED_ON_BOARD) {
                 const n = onBoard.length;
@@ -176,7 +212,7 @@ class PrepareScene extends Phaser.Scene {
                 return;
             }
 
-            const placements = onBoard.map(p => ({ row: p.gridRow, col: p.gridCol, pieceIndex: p.pieceIndex }));
+            const placements = onBoard.map(p => ({ row: p.gridRow, col: p.gridCol, pieceIndex: p.pieceIndex, isGoalCell: p.isOnGoalCell || false, goalSide: p.goalCell ? p.goalCell.side : null }));
             this.cameras.main.fadeOut(400, 0, 0, 0);
             this.cameras.main.once('camerafadeoutcomplete', () => {
                 this.scene.start('GameScene', { placements, team: this._selectedTeam });
@@ -188,9 +224,14 @@ class PrepareScene extends Phaser.Scene {
                 if (p.isOnBoard && p.gridRow >= 0) {
                     this.grid[p.gridRow][p.gridCol].occupied = false;
                 }
-                p.isOnBoard = false;
-                p.gridRow   = -1;
-                p.gridCol   = -1;
+                if (p.isOnGoalCell && p.goalCell) {
+                    p.goalCell.occupied = false;
+                }
+                p.isOnBoard    = false;
+                p.isOnGoalCell = false;
+                p.goalCell     = null;
+                p.gridRow      = -1;
+                p.gridCol      = -1;
                 this.tweens.add({ targets: p, x: p.homeX, y: p.homeY, duration: 200, ease: 'Power2' });
             });
             this.updateCounter();
@@ -358,14 +399,16 @@ class PrepareScene extends Phaser.Scene {
             p.setSize(pieceRadius * 2, pieceRadius * 2);
             p.setInteractive({ useHandCursor: true, draggable: true });
             p.setDepth(9);
-            p.isPiece    = true; // flag used by drag handlers
-            p.homeX      = x;
-            p.homeY      = y;
-            p.isOnBoard  = false;
-            p.gridRow    = -1;
-            p.gridCol    = -1;
-            p.pieceIndex = i;
-            p.pieceData  = piece;   // full Piece instance
+            p.isPiece       = true; // flag used by drag handlers
+            p.homeX         = x;
+            p.homeY         = y;
+            p.isOnBoard     = false;
+            p.isOnGoalCell  = false;
+            p.goalCell      = null;
+            p.gridRow       = -1;
+            p.gridCol       = -1;
+            p.pieceIndex    = i;
+            p.pieceData     = piece;   // full Piece instance
             this.input.setDraggable(p);
             this.playerPieces.add(p);
         });
@@ -388,6 +431,10 @@ class PrepareScene extends Phaser.Scene {
         // Free reserve slots
         if (this.reserveSlots) {
             this.reserveSlots.forEach(s => { s.occupied = false; });
+        }
+        // Free goal cells
+        if (this.goalCells) {
+            this.goalCells.forEach(c => { c.occupied = false; });
         }
         this.playerPieces.getChildren().forEach(p => p.destroy());
         this.playerPieces.clear(true, true);
@@ -576,11 +623,39 @@ class PrepareScene extends Phaser.Scene {
                 };
             }
         }
+
+        // Goalkeeper cells – one per goal area, centered vertically
+        const gkCellY = goalY + (goalHeight - this.cellHeight) / 2;
+        graphics.lineStyle(2, 0xffffff, 0.9);
+        graphics.strokeRect(leftGoalX,  gkCellY, goalWidth, this.cellHeight);
+        graphics.strokeRect(rightGoalX, gkCellY, goalWidth, this.cellHeight);
+        this.add.text(leftGoalX  + goalWidth / 2, gkCellY + this.cellHeight / 2, 'GK', {
+            fontSize: '10px', fontFamily: 'Arial Black, sans-serif', color: '#ffffff'
+        }).setOrigin(0.5).setDepth(1);
+        this.add.text(rightGoalX + goalWidth / 2, gkCellY + this.cellHeight / 2, 'GK', {
+            fontSize: '10px', fontFamily: 'Arial Black, sans-serif', color: '#ffffff'
+        }).setOrigin(0.5).setDepth(1);
+        this.goalCells = [
+            { x: leftGoalX  + goalWidth / 2, y: gkCellY + this.cellHeight / 2, side: 'left',  occupied: false },
+            { x: rightGoalX + goalWidth / 2, y: gkCellY + this.cellHeight / 2, side: 'right', occupied: false }
+        ];
     }
 
     getCell(row, col) {
         if (row >= 0 && row < this.ROWS && col >= 0 && col < this.COLS) {
             return this.grid[row][col];
+        }
+        return null;
+    }
+
+    screenToGoalCell(x, y) {
+        if (!this.goalCells) return null;
+        const hw = this.cellWidth  / 2;
+        const hh = this.cellHeight / 2;
+        for (const cell of this.goalCells) {
+            if (Math.abs(x - cell.x) <= hw && Math.abs(y - cell.y) <= hh) {
+                return cell;
+            }
         }
         return null;
     }

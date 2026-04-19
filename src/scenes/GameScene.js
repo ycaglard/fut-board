@@ -98,11 +98,19 @@ class GameScene extends Phaser.Scene {
 
             if (i < this.placements.length) {
                 // Piece was placed on board in PrepareScene
-                const pl   = this.placements[i];
-                const cell = this.getCell(pl.row, pl.col);
-                startX     = cell ? cell.x : sideStartX;
-                startY     = cell ? cell.y : sideStartY;
-                isOnBoard  = !!cell;
+                const pl = this.placements[i];
+                if (pl.isGoalCell && pl.goalSide && this.goalCells[pl.goalSide]) {
+                    // GK placed in a goal cell
+                    const gc = this.goalCells[pl.goalSide];
+                    startX    = gc.x;
+                    startY    = gc.y;
+                    isOnBoard = true;
+                } else {
+                    const cell = this.getCell(pl.row, pl.col);
+                    startX    = cell ? cell.x : sideStartX;
+                    startY    = cell ? cell.y : sideStartY;
+                    isOnBoard = !!cell;
+                }
                 pieceIndex = pl.pieceIndex !== undefined ? pl.pieceIndex : i;
             } else if (reserveIdx < this.reserveSlots.length) {
                 // Non-placed pieces auto-fill reserve slots in index order
@@ -141,6 +149,9 @@ class GameScene extends Phaser.Scene {
             this.input.setDraggable(p);
             this.playerPieces.add(p);
         }
+
+        // ── Dice ─────────────────────────────────────────────────
+        this._buildDice(sidePanelX, sidePanelWidth, gameHeight);
 
         // Drag visuals and behavior
         this.input.on('dragstart', (pointer, gameObject) => {
@@ -187,6 +198,109 @@ class GameScene extends Phaser.Scene {
             gameObject.setAlpha(1);
             gameObject.setDepth(10);
         });
+    }
+
+    // ── Dice ──────────────────────────────────────────────────────
+
+    /** Dot positions (0-indexed) for each face value 1-6.
+     *  Each entry is an array of [cx, cy] in a 3×3 grid (0..2). */
+    static get DICE_DOTS() {
+        return {
+            1: [[1,1]],
+            2: [[0,0],[2,2]],
+            3: [[0,0],[1,1],[2,2]],
+            4: [[0,0],[2,0],[0,2],[2,2]],
+            5: [[0,0],[2,0],[1,1],[0,2],[2,2]],
+            6: [[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]
+        };
+    }
+
+    /**
+     * Draws the dice face on a Graphics object within a square of size `s`
+     * centred at (cx, cy).
+     */
+    _drawDiceFace(graphics, value, cx, cy, s) {
+        // Clear previous face (only the die face region)
+        graphics.clear();
+
+        // Die body
+        const pad = 4;
+        graphics.fillStyle(0xffffff, 1);
+        graphics.fillRoundedRect(cx - s/2 + pad, cy - s/2 + pad, s - pad*2, s - pad*2, 8);
+        graphics.lineStyle(2, 0x333333, 1);
+        graphics.strokeRoundedRect(cx - s/2 + pad, cy - s/2 + pad, s - pad*2, s - pad*2, 8);
+
+        // Dots
+        const dotR    = s * 0.07;
+        const inner   = (s - pad*2) * 0.7;
+        const step    = inner / 2;
+        const originX = cx - inner/2;
+        const originY = cy - inner/2;
+
+        graphics.fillStyle(0x111111, 1);
+        for (const [gx, gy] of GameScene.DICE_DOTS[value]) {
+            graphics.fillCircle(originX + gx * step, originY + gy * step, dotR);
+        }
+    }
+
+    /**
+     * Builds the dice UI in the side panel.
+     * @param {number} panelX  - left edge of the side panel
+     * @param {number} panelW  - width of the side panel
+     * @param {number} gameH   - total game height (used to anchor near bottom)
+     */
+    _buildDice(panelX, panelW, gameH) {
+        const cx    = panelX + panelW / 2;  // horizontal centre of panel
+        const diceS = Math.min(panelW - 24, 90); // die size
+
+        // Position dice area in the lower portion of the side panel
+        const diceAreaY = gameH - 20 - diceS;
+        const diceCY    = diceAreaY + diceS / 2;
+
+        // Interactive hit zone the same size as the die (sits behind the graphics)
+        const diceHit = this.add.rectangle(cx, diceCY, diceS, diceS)
+            .setInteractive({ useHandCursor: true })
+            .setDepth(4);
+
+        // Graphics layer for the die face
+        const diceGfx = this.add.graphics().setDepth(5);
+        this._diceGfx  = diceGfx;
+        this._diceValue = 1;
+        this._drawDiceFace(diceGfx, 1, cx, diceCY, diceS);
+
+        diceHit.on('pointerover',  () => { if (!this._diceRolling) diceGfx.setAlpha(0.8); });
+        diceHit.on('pointerout',   () => diceGfx.setAlpha(1));
+        diceHit.on('pointerdown',  () => { if (!this._diceRolling) this._rollDice(cx, diceCY, diceS); });
+    }
+
+    /** Animates the dice roll then settles on a random 1-6 result. */
+    _rollDice(cx, cy, diceS) {
+        this._diceRolling = true;
+
+        const result   = Phaser.Math.Between(1, 6);
+        const ticks    = 14;       // number of face-flips during animation
+        const duration = 700;      // total animation time (ms)
+        let   count    = 0;
+
+        const flip = () => {
+            count++;
+            const showing = count < ticks
+                ? Phaser.Math.Between(1, 6)
+                : result;
+            this._drawDiceFace(this._diceGfx, showing, cx, cy, diceS);
+            this._diceValue = showing;
+
+            if (count < ticks) {
+                // Speed starts slow, accelerates, then decelerates toward the end
+                const progress = count / ticks;
+                const delay    = 30 + Math.round(Math.sin(progress * Math.PI) * -20 + 20);
+                this.time.delayedCall(delay, flip);
+            } else {
+                this._diceRolling = false;
+            }
+        };
+
+        this.time.delayedCall(0, flip);
     }
 
     drawReserveArea(reserveAreaY, reserveAreaHeight) {
@@ -305,6 +419,13 @@ class GameScene extends Phaser.Scene {
                 };
             }
         }
+
+        // Goalkeeper cells — one per goal, centered vertically (mirrors PrepareScene)
+        const gkCellY = goalY + (goalHeight - this.cellHeight) / 2;
+        this.goalCells = {
+            left:  { x: leftGoalX  + goalWidth / 2, y: gkCellY + this.cellHeight / 2 },
+            right: { x: rightGoalX + goalWidth / 2, y: gkCellY + this.cellHeight / 2 }
+        };
     }
     
     // Helper method to get cell at grid position
