@@ -55,6 +55,27 @@ class GameScene extends Phaser.Scene {
         this.drawReserveArea(reserveAreaY, reserveAreaHeight);
         this.drawBoard();
 
+        // Cell hover tooltip — shows the stable cell ID while pointer is over the board
+        this._cellTooltip = this.add.text(0, 0, '', {
+            fontSize:        '11px',
+            fontFamily:      'Arial, sans-serif',
+            color:           '#ffffff',
+            backgroundColor: '#000000cc',
+            padding:         { x: 5, y: 3 }
+        }).setDepth(30).setVisible(false);
+
+        this.input.on('pointermove', (pointer) => {
+            const { row, col } = this.screenToGrid(pointer.x, pointer.y);
+            const cell = this.getCell(row, col);
+            if (cell) {
+                this._cellTooltip.setText(`Cell ${cell.id}`);
+                this._cellTooltip.setPosition(pointer.x + 14, pointer.y - 28);
+                this._cellTooltip.setVisible(true);
+            } else {
+                this._cellTooltip.setVisible(false);
+            }
+        });
+
         // Position for side panel (to the right of the board + right goal)
         const sidePanelX       = this.boardX + (this.COLS * this.cellWidth) + (this.GOAL_COLS * this.cellWidth) + 10;
         const sidePanelPadding = 10;
@@ -405,27 +426,176 @@ class GameScene extends Phaser.Scene {
         graphics.lineStyle(2, 0xcc3300, 0.6);
         graphics.strokeRect(rightGoalX, goalY, goalWidth, goalHeight);
         
+        // Pre-compute which (row, col) positions carry the CROSS specialty.
+        // Mirrors the exact same pattern used to draw the arrow decorations below.
+        const crossCells = new Set();
+        for (let r = 0; r <= 4; r++) {
+            const leftEndCol    = 4 - r;
+            const rightStartCol = 9 + r;
+            const topRow        = r;
+            const bottomRow     = this.ROWS - 1 - r;
+            for (let c = 0; c <= leftEndCol; c++) {
+                crossCells.add(`${topRow},${c}`);
+                crossCells.add(`${bottomRow},${c}`);
+            }
+            for (let c = rightStartCol; c < this.COLS; c++) {
+                crossCells.add(`${topRow},${c}`);
+                crossCells.add(`${bottomRow},${c}`);
+            }
+        }
+
+        // HEADER + SHOOT cells: rows 6-9 at col 0 (id = row*COLS) and col 1 (one to the right).
+        // Rows 7 & 8 are the innermost (centre of goal mouth) → higher multipliers.
+        const lastCol = this.COLS - 1; // 13
+        const headerCells = {
+            // Left goal mouth (col 0 = closest, col 1 = one step in)
+            '6,0': 3, '7,0': 4, '8,0': 4, '9,0': 3,
+            '6,1': 1, '7,1': 2, '8,1': 2, '9,1': 1,
+            // Right goal mouth (col 13 = closest, col 12 = one step in)
+            [`6,${lastCol}`]: 3, [`7,${lastCol}`]: 4, [`8,${lastCol}`]: 4, [`9,${lastCol}`]: 3,
+            [`6,${lastCol - 1}`]: 1, [`7,${lastCol - 1}`]: 2, [`8,${lastCol - 1}`]: 2, [`9,${lastCol - 1}`]: 1
+        };
+
+        // SHOOT-only cells — two columns near the left goal mouth.
+        // Set 1: col 2, rows 4-11  → modifiers: -3 -2 -1 0 0 -1 -2 -3
+        // Set 2: col 3, rows 5-10  → modifiers: -4 -3 -2 -2 -3 -4
+        // Sets 3 & 4: mirrored on the right (col 11 mirrors col 2, col 10 mirrors col 3)
+        const shootCells = {
+            // Left side
+            '4,2': -3, '5,2': -2, '6,2': -1, '7,2':  0,
+            '8,2':  0, '9,2': -1, '10,2': -2, '11,2': -3,
+            '5,3': -4, '6,3': -3, '7,3': -2,
+            '8,3': -2, '9,3': -3, '10,3': -4,
+            // Right side (col 11 mirrors col 2, col 10 mirrors col 3)
+            '4,11': -3, '5,11': -2, '6,11': -1, '7,11':  0,
+            '8,11':  0, '9,11': -1, '10,11': -2, '11,11': -3,
+            '5,10': -4, '6,10': -3, '7,10': -2,
+            '8,10': -2, '9,10': -3, '10,10': -4
+        };
+
         // Store grid data for later use
         this.grid = [];
         for (let row = 0; row < this.ROWS; row++) {
             this.grid[row] = [];
             for (let col = 0; col < this.COLS; col++) {
-                this.grid[row][col] = {
-                    row: row,
-                    col: col,
-                    x: this.boardX + (col * this.cellWidth) + (this.cellWidth / 2),
-                    y: this.boardY + (row * this.cellHeight) + (this.cellHeight / 2),
-                    occupied: false
-                };
+                const key         = `${row},${col}`;
+                const isHeader    = key in headerCells;
+                const isShootOnly = !isHeader && (key in shootCells);
+                const isCross     = crossCells.has(key);
+                const specialties = [];
+                if (isCross)     specialties.push('CROSS');
+                if (isHeader)    specialties.push('HEADER', 'SHOOT');
+                if (isShootOnly) specialties.push('SHOOT');
+                this.grid[row][col] = new Cell({
+                    id:          row * this.COLS + col,
+                    row:         row,
+                    col:         col,
+                    x:           this.boardX + (col * this.cellWidth)  + (this.cellWidth  / 2),
+                    y:           this.boardY + (row * this.cellHeight) + (this.cellHeight / 2),
+                    occupied:    false,
+                    specialties: specialties,
+                    modifier:    isHeader    ? headerCells[key]
+                               : isShootOnly ? shootCells[key]
+                               : 1
+                });
             }
         }
-
+ 
         // Goalkeeper cells — one per goal, centered vertically (mirrors PrepareScene)
         const gkCellY = goalY + (goalHeight - this.cellHeight) / 2;
         this.goalCells = {
             left:  { x: leftGoalX  + goalWidth / 2, y: gkCellY + this.cellHeight / 2 },
             right: { x: rightGoalX + goalWidth / 2, y: gkCellY + this.cellHeight / 2 }
         };
+
+        // Arrow decorations: chevron pattern from the top 5 rows and bottom 5 rows.
+        // Row r (0-4): left cols 0..(4-r), right cols (9+r)..13  — arrows point inward (▼ / ▲).
+        // Bottom is symmetrical: row (15-r) mirrors row r.
+        const arrowStyle = {
+            fontSize:   Math.floor(Math.min(this.cellWidth, this.cellHeight) * 0.45) + 'px',
+            fontFamily: 'Arial, sans-serif',
+            color:      '#ffffff55'
+        };
+        for (let r = 0; r <= 4; r++) {
+            const leftEndCol    = 4 - r;   // last left column for this row offset
+            const rightStartCol = 9 + r;   // first right column for this row offset
+            const topRow        = r;
+            const bottomRow     = this.ROWS - 1 - r;
+
+            for (let c = 0; c <= leftEndCol; c++) {
+                const tc = this.grid[topRow][c];
+                this.add.text(tc.x, tc.y, '▼', arrowStyle).setOrigin(0.5).setDepth(1);
+                const bc = this.grid[bottomRow][c];
+                this.add.text(bc.x, bc.y, '▲', arrowStyle).setOrigin(0.5).setDepth(1);
+            }
+            for (let c = rightStartCol; c < this.COLS; c++) {
+                const tc = this.grid[topRow][c];
+                this.add.text(tc.x, tc.y, '▼', arrowStyle).setOrigin(0.5).setDepth(1);
+                const bc = this.grid[bottomRow][c];
+                this.add.text(bc.x, bc.y, '▲', arrowStyle).setOrigin(0.5).setDepth(1);
+            }
+        }
+
+        // HEADER / SHOOT cell decorations — highlight background, multiplier label, header symbol.
+        const headerGfx    = this.add.graphics().setDepth(1);
+        const fontSize     = Math.max(8, Math.floor(Math.min(this.cellWidth, this.cellHeight) * 0.28));
+        const symbolSize   = Math.max(8, Math.floor(Math.min(this.cellWidth, this.cellHeight) * 0.32));
+        for (const [key, mod] of Object.entries(headerCells)) {
+            const [r, c]   = key.split(',').map(Number);
+            const cell     = this.grid[r][c];
+            const cellLeft = this.boardX + c * this.cellWidth;
+            const cellTop  = this.boardY + r * this.cellHeight;
+
+            // Warm amber background tint — brighter for higher multipliers
+            const alpha = 0.12 + (mod / 4) * 0.18;
+            headerGfx.fillStyle(0xffaa00, alpha);
+            headerGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+
+            // Header symbol (⚽ rendered as text) — top of cell
+            this.add.text(cell.x, cellTop + this.cellHeight * 0.22, '⚽', {
+                fontSize:   symbolSize + 'px',
+                fontFamily: 'Arial, sans-serif'
+            }).setOrigin(0.5).setDepth(2);
+
+            // Multiplier label — bottom of cell
+            this.add.text(cell.x, cellTop + this.cellHeight * 0.72, `+${mod}`, {
+                fontSize:   fontSize + 'px',
+                fontFamily: 'Arial Black, sans-serif',
+                color:      '#ffdd44',
+                stroke:     '#000000',
+                strokeThickness: 2
+            }).setOrigin(0.5).setDepth(2);
+        }
+
+        // SHOOT-only cell decorations — cool blue tint, target symbol, negative modifier label.
+        const shootGfx = this.add.graphics().setDepth(1);
+        for (const [key, mod] of Object.entries(shootCells)) {
+            const [r, c]   = key.split(',').map(Number);
+            const cell     = this.grid[r][c];
+            const cellLeft = this.boardX + c * this.cellWidth;
+            const cellTop  = this.boardY + r * this.cellHeight;
+
+            // Blue tint — denser for higher-magnitude modifiers
+            const alpha = 0.08 + (Math.abs(mod) / 4) * 0.18;
+            shootGfx.fillStyle(0x0088ff, alpha);
+            shootGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+
+            // Target / shoot symbol — top of cell
+            this.add.text(cell.x, cellTop + this.cellHeight * 0.22, '🎯', {
+                fontSize:   symbolSize + 'px',
+                fontFamily: 'Arial, sans-serif'
+            }).setOrigin(0.5).setDepth(2);
+
+            // Modifier label — bottom of cell (0 shown as '0')
+            const label = mod === 0 ? '0' : `${mod}`;
+            this.add.text(cell.x, cellTop + this.cellHeight * 0.72, label, {
+                fontSize:   fontSize + 'px',
+                fontFamily: 'Arial Black, sans-serif',
+                color:      '#66ccff',
+                stroke:     '#000000',
+                strokeThickness: 2
+            }).setOrigin(0.5).setDepth(2);
+        }
     }
     
     // Helper method to get cell at grid position
