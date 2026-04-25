@@ -568,8 +568,22 @@ class PrepareScene extends Phaser.Scene {
         graphics.fillStyle(0x1a1a1a, 1);
         graphics.fillRect(this.boardX, this.boardY, this.COLS * this.cellWidth, this.ROWS * this.cellHeight);
 
+        // Alternating green quadrants (2×2 cells each)
+        const quadW      = this.cellWidth  * 2;
+        const quadH      = this.cellHeight * 2;
+        const quadCols   = Math.floor(this.COLS / 2); // 7
+        const quadRows   = Math.floor(this.ROWS / 2); // 8
+        const greenLight = 0x2d6e2d;
+        const greenDark  = 0x1e4d1e;
+        for (let qr = 0; qr < quadRows; qr++) {
+            for (let qc = 0; qc < quadCols; qc++) {
+                graphics.fillStyle(((qr + qc) % 2 === 0) ? greenLight : greenDark, 1);
+                graphics.fillRect(this.boardX + qc * quadW, this.boardY + qr * quadH, quadW, quadH);
+            }
+        }
+
         // Grid lines
-        graphics.lineStyle(1, 0x444444, 1);
+        graphics.lineStyle(1, 0xffffff, 0.25);
         for (let col = 0; col <= this.COLS; col++) {
             const x = this.boardX + (col * this.cellWidth);
             graphics.beginPath();

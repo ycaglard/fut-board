@@ -167,6 +167,15 @@ class GameScene extends Phaser.Scene {
             p.isOnBoard  = isOnBoard;
             p.pieceIndex = pieceIndex;
             p.pieceData  = pieceData;
+            // Track which grid cell this piece currently occupies
+            if (isOnBoard) {
+                const snap = this.screenToGrid(startX, startY);
+                p.boardRow = snap.row;
+                p.boardCol = snap.col;
+            } else {
+                p.boardRow = null;
+                p.boardCol = null;
+            }
             this.input.setDraggable(p);
             this.playerPieces.add(p);
         }
@@ -174,11 +183,18 @@ class GameScene extends Phaser.Scene {
         // ── Dice ─────────────────────────────────────────────────
         this._buildDice(sidePanelX, sidePanelWidth, gameHeight);
 
+        // Graphics layer for move-range highlight (drawn beneath pieces)
+        this._moveRangeGfx = this.add.graphics().setDepth(2);
+
         // Drag visuals and behavior
         this.input.on('dragstart', (pointer, gameObject) => {
             gameObject.setScale(1.05);
             gameObject.setAlpha(0.95);
             gameObject.setDepth(20);
+            // Show reachable cells if piece is on the board
+            if (gameObject.isOnBoard && gameObject.boardRow !== null) {
+                this._highlightMoveRange(gameObject.boardRow, gameObject.boardCol, 2);
+            }
         });
 
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
@@ -187,10 +203,19 @@ class GameScene extends Phaser.Scene {
         });
 
         this.input.on('dragend', (pointer, gameObject) => {
-            // If dropped inside board, snap to nearest cell center
+            this._moveRangeGfx.clear();
+
             const { row, col } = this.screenToGrid(gameObject.x, gameObject.y);
             const cell = this.getCell(row, col);
-            if (cell) {
+
+            // Check if drop is within the allowed move range
+            const inRange = cell &&
+                gameObject.isOnBoard &&
+                gameObject.boardRow !== null &&
+                Math.abs(row - gameObject.boardRow) <= 2 &&
+                Math.abs(col - gameObject.boardCol) <= 2;
+
+            if (inRange) {
                 this.tweens.add({
                     targets: gameObject,
                     x: cell.x,
@@ -199,8 +224,33 @@ class GameScene extends Phaser.Scene {
                     ease: 'Power2'
                 });
                 gameObject.isOnBoard = true;
+                gameObject.boardRow  = row;
+                gameObject.boardCol  = col;
+            } else if (gameObject.isOnBoard && gameObject.boardRow !== null) {
+                // Snap back to previous board cell
+                const origin = this.getCell(gameObject.boardRow, gameObject.boardCol);
+                if (origin) {
+                    this.tweens.add({
+                        targets: gameObject,
+                        x: origin.x,
+                        y: origin.y,
+                        duration: 160,
+                        ease: 'Power2'
+                    });
+                }
+            } else if (cell && !gameObject.isOnBoard) {
+                // First-time placement from reserve (no range restriction)
+                this.tweens.add({
+                    targets: gameObject,
+                    x: cell.x,
+                    y: cell.y,
+                    duration: 120,
+                    ease: 'Power2'
+                });
+                gameObject.isOnBoard = true;
+                gameObject.boardRow  = row;
+                gameObject.boardCol  = col;
             } else if (gameObject.homeX !== undefined) {
-                // Return side piece to its home position
                 this.tweens.add({
                     targets: gameObject,
                     x: gameObject.homeX,
@@ -209,12 +259,8 @@ class GameScene extends Phaser.Scene {
                     ease: 'Power2'
                 });
                 gameObject.isOnBoard = false;
-            } else {
-                // For non-side pieces, snap back to nearest cell if possible
-                if (cell) {
-                    this.tweens.add({ targets: gameObject, x: cell.x, y: cell.y, duration: 120 });
-                }
             }
+
             gameObject.setScale(1);
             gameObject.setAlpha(1);
             gameObject.setDepth(10);
@@ -372,9 +418,30 @@ class GameScene extends Phaser.Scene {
             this.COLS * this.cellWidth, 
             this.ROWS * this.cellHeight
         );
-        
+
+        // Paint 2×2-cell quadrants in alternating shades of green.
+        // (qr + qc) even → light shade, odd → dark shade.
+        const quadW       = this.cellWidth  * 2;
+        const quadH       = this.cellHeight * 2;
+        const quadCols    = Math.floor(this.COLS / 2); // 7
+        const quadRows    = Math.floor(this.ROWS / 2); // 8
+        const greenLight  = 0x2d6e2d;
+        const greenDark   = 0x1e4d1e;
+        for (let qr = 0; qr < quadRows; qr++) {
+            for (let qc = 0; qc < quadCols; qc++) {
+                const shade = ((qr + qc) % 2 === 0) ? greenLight : greenDark;
+                graphics.fillStyle(shade, 1);
+                graphics.fillRect(
+                    this.boardX + qc * quadW,
+                    this.boardY + qr * quadH,
+                    quadW,
+                    quadH
+                );
+            }
+        }
+
         // Draw grid lines
-        graphics.lineStyle(1, 0x444444, 1);
+        graphics.lineStyle(1, 0xffffff, 0.25);
         
         // Draw vertical lines (columns)
         for (let col = 0; col <= this.COLS; col++) {
@@ -598,6 +665,27 @@ class GameScene extends Phaser.Scene {
         }
     }
     
+    /**
+     * Highlights all cells reachable from (originRow, originCol) within
+     * a Chebyshev distance of `range` (square radius, includes diagonals).
+     */
+    _highlightMoveRange(originRow, originCol, range) {
+        this._moveRangeGfx.clear();
+        for (let r = originRow - range; r <= originRow + range; r++) {
+            for (let c = originCol - range; c <= originCol + range; c++) {
+                if (r === originRow && c === originCol) continue; // skip own cell
+                const cell = this.getCell(r, c);
+                if (!cell) continue;
+                const cellLeft = this.boardX + c * this.cellWidth;
+                const cellTop  = this.boardY + r * this.cellHeight;
+                this._moveRangeGfx.fillStyle(0xffffff, 0.18);
+                this._moveRangeGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                this._moveRangeGfx.lineStyle(1, 0xffffff, 0.55);
+                this._moveRangeGfx.strokeRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+            }
+        }
+    }
+
     // Helper method to get cell at grid position
     getCell(row, col) {
         if (row >= 0 && row < this.ROWS && col >= 0 && col < this.COLS) {
