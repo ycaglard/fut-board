@@ -81,16 +81,6 @@ class GameScene extends Phaser.Scene {
         const sidePanelPadding = 10;
         const pieceRadius      = Math.min(this.cellWidth, this.cellHeight) * 0.4;
 
-        // Ball piece (yellow, constrained to board during drag)
-        const startRow  = Math.floor(this.ROWS / 2);
-        const startCol  = Math.floor(this.COLS / 2);
-        const startCell = this.getCell(startRow, startCol);
-        this.piece = this.add.circle(startCell.x, startCell.y, pieceRadius, 0xffcc00);
-        this.piece.setStrokeStyle(2, 0x333333);
-        this.piece.setInteractive({ useHandCursor: true, draggable: true });
-        this.piece.setDepth(10);
-        this.input.setDraggable(this.piece);
-
         // Create player pieces: 11 on board (from placements), rest in reserve slots
         this.playerPieces = this.add.group();
         const innerPanelWidth = sidePanelWidth - (sidePanelPadding * 2);
@@ -172,6 +162,9 @@ class GameScene extends Phaser.Scene {
                 const snap = this.screenToGrid(startX, startY);
                 p.boardRow = snap.row;
                 p.boardCol = snap.col;
+                // Mark the cell as occupied at game start
+                const occupiedCell = this.getCell(snap.row, snap.col);
+                if (occupiedCell) occupiedCell.occupied = true;
             } else {
                 p.boardRow = null;
                 p.boardCol = null;
@@ -183,45 +176,246 @@ class GameScene extends Phaser.Scene {
         // ── Dice ─────────────────────────────────────────────────
         this._buildDice(sidePanelX, sidePanelWidth, gameHeight);
 
+        // ── Selection state ───────────────────────────────────────
+        // Pieces on the same row or column can be selected as a unit.
+        this._selectedPieces = new Set();
+        this._selectionGfx   = this.add.graphics().setDepth(11);
+
         // Graphics layer for move-range highlight (drawn beneath pieces)
         this._moveRangeGfx = this.add.graphics().setDepth(2);
 
-        // Drag visuals and behavior
-        this.input.on('dragstart', (pointer, gameObject) => {
-            gameObject.setScale(1.05);
-            gameObject.setAlpha(0.95);
-            gameObject.setDepth(20);
-            // Show reachable cells if piece is on the board
-            if (gameObject.isOnBoard && gameObject.boardRow !== null) {
-                this._highlightMoveRange(gameObject.boardRow, gameObject.boardCol, 2);
+        // ── Ball ─────────────────────────────────────────────────
+        // The ball is a draggable ⚽ object that must land on a piece.
+        // If dropped off a piece it returns to the previous carrier.
+        this._ballCarrier     = null;
+        this._prevBallCarrier = null;
+        this._passGfx         = this.add.graphics().setDepth(4);
+        const ballFontSize    = Math.max(10, Math.floor(Math.min(this.cellWidth, this.cellHeight) * 0.55));
+        this._ballIndicator   = this.add.text(0, 0, '⚽', {
+            fontSize:   ballFontSize + 'px',
+            fontFamily: 'Arial, sans-serif'
+        }).setOrigin(0.5).setDepth(14).setVisible(false).setInteractive({ useHandCursor: true, draggable: true });
+        this.input.setDraggable(this._ballIndicator);
+
+        // Attach ball drag events directly on the indicator
+        this._ballIndicator.on('dragstart', () => {
+            this._prevBallCarrier = this._ballCarrier;
+            this._ballCarrier     = null; // detach during drag
+            this._ballIndicator.setDepth(25);
+            this._ballIndicator.setScale(1.2);
+            this._highlightPassTargets();
+        });
+
+        this._ballIndicator.on('drag', (pointer, dragX, dragY) => {
+            this._ballIndicator.setPosition(dragX, dragY);
+        });
+
+        this._ballIndicator.on('dragend', () => {
+            this._passGfx.clear();
+            this._ballIndicator.setScale(1);
+            this._ballIndicator.setDepth(14);
+            // Find if the ball was dropped near a piece
+            const target = this._pieceNearBall();
+            if (target) {
+                this._attachBallTo(target);
+            } else {
+                // No piece nearby — return to previous carrier
+                const returnTo = this._prevBallCarrier;
+                if (returnTo) {
+                    this.tweens.add({
+                        targets:    this._ballIndicator,
+                        x:          returnTo.x,
+                        y:          returnTo.y,
+                        duration:   200,
+                        ease:       'Power2',
+                        onComplete: () => this._attachBallTo(returnTo)
+                    });
+                }
             }
         });
 
+        // Assign ball to the first on-board piece
+        const firstPiece = this.playerPieces.getChildren().find(p => p.isOnBoard);
+        if (firstPiece) this._attachBallTo(firstPiece);
+
+        // Raise the drag threshold so a normal click never accidentally fires dragstart
+        this.input.dragDistanceThreshold = 8;
+
+        // ── Selection: per-piece left-click handler ────────────────
+        this.playerPieces.getChildren().forEach(p => {
+            p._wasDragged = false;
+
+            // Left-click (not drag): selection toggle
+            p.on('pointerup', (pointer) => {
+                if (!pointer.leftButtonReleased()) return;
+                if (p._wasDragged) {
+                    p._wasDragged = false;
+                    return;
+                }
+                if (!p.isOnBoard || p.boardRow === null) return;
+
+                if (this._selectedPieces.has(p)) {
+                    this._selectedPieces.delete(p);
+                } else if (this._selectedPieces.size === 0) {
+                    this._selectedPieces.add(p);
+                } else {
+                    const selArr  = [...this._selectedPieces];
+                    const sameCol = selArr.every(s => s.boardCol === p.boardCol);
+                    if (sameCol) {
+                        this._selectedPieces.add(p);
+                    } else {
+                        this._selectedPieces.clear();
+                        this._selectedPieces.add(p);
+                    }
+                }
+                this._drawSelectionRings();
+            });
+        });
+
+        // Drag visuals and behavior
+        this.input.on('dragstart', (pointer, gameObject) => {
+            gameObject._wasDragged = true; // suppress the pointerup toggle for this gesture
+            gameObject.setScale(1.05);
+            gameObject.setAlpha(0.95);
+            gameObject.setDepth(20);
+
+            // If dragging a piece that is NOT selected, clear the group and go solo
+            if (!this._selectedPieces.has(gameObject)) {
+                this._selectedPieces.clear();
+                this._selectionGfx.clear();
+            }
+
+            // Bring all selected pieces to front
+            this._selectedPieces.forEach(p => {
+                if (p !== gameObject) { p.setAlpha(0.85); p.setDepth(19); }
+            });
+
+            // Show reachable cells — ball carrier is limited to 1 cell
+            if (gameObject.isOnBoard && gameObject.boardRow !== null) {
+                const range = (gameObject === this._ballCarrier) ? 1 : 2;
+                this._highlightMoveRange(gameObject.boardRow, gameObject.boardCol, range);
+            }
+
+            // Record drag origin for every piece in the group
+            gameObject._dragOriginX = gameObject.x;
+            gameObject._dragOriginY = gameObject.y;
+            this._selectedPieces.forEach(p => {
+                p._dragOriginX = p.x;
+                p._dragOriginY = p.y;
+            });
+        });
+
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
-            gameObject.x = Phaser.Math.Clamp(dragX, pieceRadius, gameWidth - pieceRadius);
-            gameObject.y = Phaser.Math.Clamp(dragY, pieceRadius, gameHeight - pieceRadius);
+            const clampedX = Phaser.Math.Clamp(dragX, pieceRadius, gameWidth - pieceRadius);
+            const clampedY = Phaser.Math.Clamp(dragY, pieceRadius, gameHeight - pieceRadius);
+            gameObject.x = clampedX;
+            gameObject.y = clampedY;
+
+            // Move all other selected pieces by the same delta as the leader
+            if (this._selectedPieces.has(gameObject) && this._selectedPieces.size > 1) {
+                const dx = clampedX - gameObject._dragOriginX;
+                const dy = clampedY - gameObject._dragOriginY;
+                this._selectedPieces.forEach(p => {
+                    if (p !== gameObject) {
+                        p.x = p._dragOriginX + dx;
+                        p.y = p._dragOriginY + dy;
+                    }
+                });
+            }
         });
 
         this.input.on('dragend', (pointer, gameObject) => {
             this._moveRangeGfx.clear();
 
-            const { row, col } = this.screenToGrid(gameObject.x, gameObject.y);
-            const cell = this.getCell(row, col);
+            // Ball has its own dragend handler — skip piece logic entirely
+            if (gameObject === this._ballIndicator) return;
 
-            // Check if drop is within the allowed move range
+            const { row, col } = this.screenToGrid(gameObject.x, gameObject.y);
+            const targetCell   = this.getCell(row, col);
+
+            // ── Group move (dragged piece is part of a multi-selection) ──
+            if (this._selectedPieces.has(gameObject) && this._selectedPieces.size > 1) {
+                const dRow = row - gameObject.boardRow;
+                const dCol = col - gameObject.boardCol;
+
+                // Compute target cells for every piece in the group
+                const moves = [];
+                let   valid = true;
+                const selectedSet = new Set(this._selectedPieces); // copy for lookups
+
+                for (const p of selectedSet) {
+                    const tRow  = p.boardRow + dRow;
+                    const tCol  = p.boardCol + dCol;
+                    const tc    = this.getCell(tRow, tCol);
+                    const limit = (p === this._ballCarrier) ? 1 : 2;
+                    // Valid if: in bounds, within per-piece range, and target cell is free
+                    // or occupied only by another piece in the same group
+                    if (!tc ||
+                        Math.abs(dRow) > limit || Math.abs(dCol) > limit ||
+                        (tc.occupied && !selectedSet.has(this._getPieceAtCell(tRow, tCol)))) {
+                        valid = false;
+                        break;
+                    }
+                    moves.push({ piece: p, tRow, tCol, tc });
+                }
+
+                if (valid) {
+                    // Free all old cells first, then occupy new ones
+                    moves.forEach(({ piece }) => {
+                        const old = this.getCell(piece.boardRow, piece.boardCol);
+                        if (old) old.occupied = false;
+                    });
+                    let completed = 0;
+                    moves.forEach(({ piece, tRow, tCol, tc }) => {
+                        tc.occupied    = true;
+                        piece.boardRow = tRow;
+                        piece.boardCol = tCol;
+                        this.tweens.add({
+                            targets: piece, x: tc.x, y: tc.y, duration: 120, ease: 'Power2',
+                            onComplete: () => { if (++completed === moves.length) this._drawSelectionRings(); }
+                        });
+                    });
+                } else {
+                    // Snap all back to their original cells
+                    selectedSet.forEach(p => {
+                        const origin = this.getCell(p.boardRow, p.boardCol);
+                        if (origin) this.tweens.add({
+                            targets: p, x: origin.x, y: origin.y, duration: 160, ease: 'Power2',
+                            onComplete: () => this._drawSelectionRings()
+                        });
+                    });
+                }
+
+                this._selectedPieces.forEach(p => { p.setAlpha(1); p.setDepth(9); });
+                gameObject.setScale(1);
+                return;
+            }
+
+            // ── Single piece move ──────────────────────────────────
+            const cell = targetCell;
+
+            // Check if drop is within the allowed move range and the target is free
+            // Ball carrier is limited to 1 cell of movement
+            const moveLimit = (gameObject === this._ballCarrier) ? 1 : 2;
             const inRange = cell &&
                 gameObject.isOnBoard &&
                 gameObject.boardRow !== null &&
-                Math.abs(row - gameObject.boardRow) <= 2 &&
-                Math.abs(col - gameObject.boardCol) <= 2;
+                Math.abs(row - gameObject.boardRow) <= moveLimit &&
+                Math.abs(col - gameObject.boardCol) <= moveLimit &&
+                !cell.occupied;
 
             if (inRange) {
+                // Free the old cell, occupy the new one
+                const oldCell = this.getCell(gameObject.boardRow, gameObject.boardCol);
+                if (oldCell) oldCell.occupied = false;
+                cell.occupied = true;
                 this.tweens.add({
                     targets: gameObject,
                     x: cell.x,
                     y: cell.y,
                     duration: 120,
-                    ease: 'Power2'
+                    ease: 'Power2',
+                    onComplete: () => this._drawSelectionRings()
                 });
                 gameObject.isOnBoard = true;
                 gameObject.boardRow  = row;
@@ -239,17 +433,28 @@ class GameScene extends Phaser.Scene {
                     });
                 }
             } else if (cell && !gameObject.isOnBoard) {
-                // First-time placement from reserve (no range restriction)
-                this.tweens.add({
-                    targets: gameObject,
-                    x: cell.x,
-                    y: cell.y,
-                    duration: 120,
-                    ease: 'Power2'
-                });
-                gameObject.isOnBoard = true;
-                gameObject.boardRow  = row;
-                gameObject.boardCol  = col;
+                // First-time placement from reserve — only if the target cell is free
+                if (!cell.occupied) {
+                    cell.occupied = true;
+                    this.tweens.add({
+                        targets: gameObject,
+                        x: cell.x,
+                        y: cell.y,
+                        duration: 120,
+                        ease: 'Power2'
+                    });
+                    gameObject.isOnBoard = true;
+                    gameObject.boardRow  = row;
+                    gameObject.boardCol  = col;
+                } else if (gameObject.homeX !== undefined) {
+                    this.tweens.add({
+                        targets: gameObject,
+                        x: gameObject.homeX,
+                        y: gameObject.homeY,
+                        duration: 160,
+                        ease: 'Power2'
+                    });
+                }
             } else if (gameObject.homeX !== undefined) {
                 this.tweens.add({
                     targets: gameObject,
@@ -666,6 +871,81 @@ class GameScene extends Phaser.Scene {
     }
     
     /**
+     * Attaches the ball to the given piece and repositions the ⚽ indicator.
+     */
+    _attachBallTo(piece) {
+        this._ballCarrier = piece;
+        this._updateBallPosition();
+        this._ballIndicator.setVisible(true);
+    }
+
+    /** Repositions the ⚽ overlay to the top-right corner of the current carrier. */
+    _updateBallPosition() {
+        if (!this._ballCarrier) return;
+        const offset = Math.min(this.cellWidth, this.cellHeight) * 0.28;
+        this._ballIndicator.setPosition(
+            this._ballCarrier.x + offset,
+            this._ballCarrier.y - offset
+        );
+    }
+
+    /**
+     * Highlights all on-board pieces as valid pass targets while the ball is being dragged.
+     */
+    _highlightPassTargets() {
+        this._passGfx.clear();
+        this.playerPieces.getChildren().forEach(p => {
+            if (!p.isOnBoard || p.boardRow === null) return;
+            if (p === this._prevBallCarrier) return; // exclude current carrier
+            const cellLeft = this.boardX + p.boardCol * this.cellWidth;
+            const cellTop  = this.boardY + p.boardRow * this.cellHeight;
+            this._passGfx.fillStyle(0x00ff88, 0.22);
+            this._passGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+            this._passGfx.lineStyle(2, 0x00ff88, 0.85);
+            this._passGfx.strokeRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+        });
+    }
+
+    /**
+     * Returns the on-board piece closest to the ball's current screen position,
+     * if it's within half a cell width. Used to determine the drop target.
+     */
+    _pieceNearBall() {
+        const bx       = this._ballIndicator.x;
+        const by       = this._ballIndicator.y;
+        const snapDist = Math.min(this.cellWidth, this.cellHeight) * 0.7;
+        let   best     = null;
+        let   bestDist = Infinity;
+        this.playerPieces.getChildren().forEach(p => {
+            if (!p.isOnBoard) return;
+            const d = Phaser.Math.Distance.Between(bx, by, p.x, p.y);
+            if (d < snapDist && d < bestDist) { bestDist = d; best = p; }
+        });
+        return best;
+    }
+
+    /**
+     * Draws a glowing ring around every piece currently in _selectedPieces.
+     * Clears all rings first so this is always safe to call.
+     */
+    _drawSelectionRings() {
+        this._selectionGfx.clear();
+        this._selectedPieces.forEach(p => {
+            this._selectionGfx.lineStyle(3, 0xffff00, 0.9);
+            this._selectionGfx.strokeCircle(p.x, p.y, Math.min(this.cellWidth, this.cellHeight) * 0.44);
+        });
+    }
+
+    /**
+     * Returns the player piece container currently occupying (row, col), or null.
+     */
+    _getPieceAtCell(row, col) {
+        return this.playerPieces.getChildren().find(
+            p => p.isOnBoard && p.boardRow === row && p.boardCol === col
+        ) || null;
+    }
+
+    /**
      * Highlights all cells reachable from (originRow, originCol) within
      * a Chebyshev distance of `range` (square radius, includes diagonals).
      */
@@ -678,10 +958,19 @@ class GameScene extends Phaser.Scene {
                 if (!cell) continue;
                 const cellLeft = this.boardX + c * this.cellWidth;
                 const cellTop  = this.boardY + r * this.cellHeight;
-                this._moveRangeGfx.fillStyle(0xffffff, 0.18);
-                this._moveRangeGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
-                this._moveRangeGfx.lineStyle(1, 0xffffff, 0.55);
-                this._moveRangeGfx.strokeRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                if (cell.occupied) {
+                    // Blocked — red tint
+                    this._moveRangeGfx.fillStyle(0xff3333, 0.25);
+                    this._moveRangeGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                    this._moveRangeGfx.lineStyle(1, 0xff3333, 0.6);
+                    this._moveRangeGfx.strokeRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                } else {
+                    // Free — white tint
+                    this._moveRangeGfx.fillStyle(0xffffff, 0.18);
+                    this._moveRangeGfx.fillRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                    this._moveRangeGfx.lineStyle(1, 0xffffff, 0.55);
+                    this._moveRangeGfx.strokeRect(cellLeft + 1, cellTop + 1, this.cellWidth - 2, this.cellHeight - 2);
+                }
             }
         }
     }
@@ -702,6 +991,9 @@ class GameScene extends Phaser.Scene {
     }
 
     update() {
-        // Game loop - runs every frame
+        // Keep the ball indicator pinned to the carrier every frame (handles dragging too)
+        if (this._ballCarrier && this._ballIndicator) {
+            this._updateBallPosition();
+        }
     }
 }
